@@ -1,6 +1,7 @@
 # Harper's Bar menu: run this file to start the app
 import bar
 import reports_graphs
+import simulation
 
 # Prints the menu choices
 def show_menu():
@@ -38,7 +39,8 @@ while running:
         reports_graphs.pour_cost_report()
         reports_graphs.pour_cost_charts()
     elif choice == "7":
-        print("\nComing soon")
+        print("All free pour:", simulation.simulate_night(0))
+        print("All jigger:   ", simulation.simulate_night(100))
     elif choice == "8":
         bar.save_inventory()
         bar.save_sales()
