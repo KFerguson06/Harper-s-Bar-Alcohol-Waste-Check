@@ -1,5 +1,6 @@
 import random
 import bar
+import matplotlib.pyplot as plt
 
 MIN_DRINKS = 40          # fewest drinks sold in one night (our sales.csv low was 41)
 MAX_DRINKS = 130         # most drinks sold in one night (our sales.csv high was 129)
@@ -10,7 +11,7 @@ JIGGER_MAX = 1.55        # biggest jigger pour, in ounces
 NIGHTS_PER_MONTH = 30    # nights in one simulated month
 TRIALS = 500             # number of months to simulate for each choice
 JIGGER_OPTIONS = [0, 25, 50, 75, 100]   # percent of drinks poured with a jigger to test
-GOAL_WASTE = 100         # most waste per month (in dollars) the manager will accept
+GOAL_WASTE = 300         # most waste per month (in dollars) the manager will accept
 
 # Pours one drink and returns how many ounces went into the glass
 # jigger_percent is the chance (0 to 100) that the bartender uses a jigger
@@ -76,3 +77,23 @@ def run_simulation():
     else:
         print("Recommendation: require a jigger on at least", recommended,
               "% of drinks to keep waste under $", GOAL_WASTE, "a month.")
+
+
+    # Bar chart: average waste per month for each jigger percent, with the goal as a dashed line
+    labels = []
+    goal_line = []
+    for jigger_percent in JIGGER_OPTIONS:
+        labels.append(str(jigger_percent) + "%")
+        goal_line.append(GOAL_WASTE)
+
+    plt.figure(figsize=(10, 6))
+    plt.bar(labels, results, label="Avg waste per month")
+    plt.plot(labels, goal_line, linestyle="--", color="gray", label="Goal ($" + str(GOAL_WASTE) + ")")
+    plt.title("Average Liquor Waste per Month by Jigger Use")
+    plt.xlabel("Percent of drinks poured with a jigger")
+    plt.ylabel("Avg waste per month ($)")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig("simulation_results.png")
+    print("\nChart saved as simulation_results.png")
+    plt.show()
