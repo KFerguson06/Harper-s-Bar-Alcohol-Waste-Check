@@ -41,6 +41,7 @@ while running:
     elif choice == "7":
         print("All free pour:", simulation.simulate_night(0))
         print("All jigger:   ", simulation.simulate_night(100))
+        simulation.run_simulation()
     elif choice == "8":
         bar.save_inventory()
         bar.save_sales()

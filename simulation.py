@@ -9,6 +9,8 @@ JIGGER_MIN = 1.45        # smallest jigger pour, in ounces
 JIGGER_MAX = 1.55        # biggest jigger pour, in ounces
 NIGHTS_PER_MONTH = 30    # nights in one simulated month
 TRIALS = 500             # number of months to simulate for each choice
+JIGGER_OPTIONS = [0, 25, 50, 75, 100]   # percent of drinks poured with a jigger to test
+GOAL_WASTE = 100         # most waste per month (in dollars) the manager will accept
 
 # Pours one drink and returns how many ounces went into the glass
 # jigger_percent is the chance (0 to 100) that the bartender uses a jigger
@@ -31,4 +33,46 @@ def simulate_night(jigger_percent):
         wasted = wasted + extra_oz * cost_per_oz
     return round(wasted, 2)
 
+# Simulates one month (30 nights) and returns the total dollars wasted that month
+def simulate_month(jigger_percent):
+    total = 0
+    for night in range(NIGHTS_PER_MONTH):
+        total = total + simulate_night(jigger_percent)
+    return total
 
+# Simulates many months and returns the average dollars wasted per month
+def average_monthly_waste(jigger_percent, trials):
+    total = 0
+    for trial in range(trials):
+        total = total + simulate_month(jigger_percent)
+    return round(total / trials, 2)
+
+
+# Tests each jigger percent, prints a table, and recommends the best choice
+def run_simulation():
+    results = []
+
+    print("\nSimulating", TRIALS, "months for each jigger percent...")
+    print("This may take a few seconds.")
+    print("\nJigger %   Avg waste per month   Saved vs all free pour")
+    for jigger_percent in JIGGER_OPTIONS:
+        average = average_monthly_waste(jigger_percent, TRIALS)
+        results.append(average)
+        saved = round(results[0] - average, 2)
+        print("  ", jigger_percent, "%        $", average, "             $", saved)
+
+
+# Recommend the lowest jigger percent that keeps waste under the goal
+    recommended = -1
+    for i in range(len(JIGGER_OPTIONS)):
+        if results[i] < GOAL_WASTE and recommended == -1:
+            recommended = JIGGER_OPTIONS[i]
+
+    print("\nFree pouring every drink wastes about $", results[0], "a month.")
+    if recommended == -1:
+        print("None of the options kept waste under $", GOAL_WASTE, "a month.")
+    elif recommended == 0:
+        print("Recommendation: no jigger rule is needed. Waste is already under $", GOAL_WASTE, "a month.")
+    else:
+        print("Recommendation: require a jigger on at least", recommended,
+              "% of drinks to keep waste under $", GOAL_WASTE, "a month.")
