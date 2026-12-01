@@ -24,7 +24,7 @@ running = True
 
 while running:
     show_menu()
-    choice = input("Choose an option (1-8): ")
+    choice = input("Choose an option (1-9): ")
 
     if choice == "1":
         bar.view_inventory()
@@ -47,14 +47,16 @@ while running:
         bar.save_inventory()
         bar.save_sales()
         bar.save_counts()
-        print("Inventory, sales, and counts saved. Goodbye!")
+        print("\nInventory, sales, and counts saved to the CSV files. Goodbye!")
         running = False
     elif choice == "9":
         answer = input("Exit without saving? Anything you entered this time will be lost. Type yes to exit: ")
-    if answer.strip().lower() == "yes":
-        print("\nNothing was saved. The CSV files were not changed. Goodbye!")
-        running = False
+        if answer.strip().lower() == "yes":
+            print("\nNothing was saved. The CSV files were not changed. Goodbye!")
+            running = False
+        else:
+            print("\nOK, staying in the app. Nothing was lost.")
     else:
-        print("\nOK, staying in the app. Nothing was lost.")
+        print("\nThat is not a menu option. Please enter a number from 1 to 9.")
 else:
-        print("Please enter 1, 2, 3, 4, 5, 6, 7, or 8.")
+        print("Please enter 1, 2, 3, 4, 5, 6, 7, 8 or 9.")
