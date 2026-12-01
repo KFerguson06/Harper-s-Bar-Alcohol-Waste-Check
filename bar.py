@@ -5,7 +5,8 @@ BOTTLE_OZ = 25.36   # ounces in one 750 ml bottle
 MAX_BOTTLE_COST = 500     # highest bottle cost the app will accept, in dollars
 MAX_DRINK_PRICE = 100     # highest drink price the app will accept, in dollars
 MAX_BOTTLES_ADDED = 50    # most bottles that can be added at one time
-
+FREE_POUR_OZ = 2.0    # ounces a free pour usually puts in one drink
+JIGGER_OZ = 1.5       # ounces a jigger puts in one drink
 
 inventory = {}
 sales = []
@@ -162,15 +163,22 @@ def record_sale():
             print(item, "already has a sale recorded on", date)
             return
 
+
     pour_type = input("Pour type (free pour or jigger): ").lower()
     if pour_type != "free pour" and pour_type != "jigger":
         print("Pour type must be free pour or jigger.")
         return
 
+
+    pour_type = get_pour_type()
+    if pour_type == "free pour":
+        pour_oz = FREE_POUR_OZ
+    else:
+        pour_oz = JIGGER_OZ
     drinks_sold = get_whole_number("Drinks sold: ", 0, float("inf"))
 
     oz_start = inventory[item]["oz_on_hand"]
-    if drinks_sold * POUR_OZ > oz_start:
+    if drinks_sold * pour_oz > oz_start:
         print("Not enough", item, "on hand. Only", oz_start, "ounces left.")
         return
 
@@ -192,7 +200,7 @@ def record_sale():
 
     print("Sale recorded:", drinks_sold, item, "drinks for $", total_price)
     print(item, "ounces used:", round(oz_start - oz_end, 2),
-          "(should be", drinks_sold * POUR_OZ, ")")
+          "(should be", drinks_sold * pour_oz, ")")
     print(item, "ounces on hand:", inventory[item]["oz_on_hand"])
 
 # Prints each bottle with its cost, drink price, and ounces on hand
@@ -255,18 +263,34 @@ def record_sale():
             print(item, "already has a sale recorded on", date + ". Nothing was saved.")
             return
 
+    pour_type = get_pour_type()
+    if pour_type == "free pour":
+        pour_oz = FREE_POUR_OZ
+    else:
+        pour_oz = JIGGER_OZ
+
     oz_start = inventory[item]["oz_on_hand"]
-    most_drinks = int(oz_start / POUR_OZ)
+    most_drinks = int(oz_start / pour_oz)
     if most_drinks == 0:
         print("Only", oz_start, "oz of", item, "is on hand. Choose 2 to restock it first.")
         return
 
-    pour_type = get_pour_type()
-    print(item, "has", oz_start, "oz on hand, enough for", most_drinks, "drinks.")
+    print(item, "has", oz_start, "oz on hand, enough for", most_drinks, pour_type, "drinks.")
     drinks_sold = get_whole_number("Drinks sold (whole number, 1 to " + str(most_drinks) + "): ",
                                    1, most_drinks)
-    oz_end = get_number("Ounces left in the bottle at closing (0 to " + str(oz_start) + "): ",
-                        0, oz_start)
+
+    oz_should_have = round(oz_start - drinks_sold * pour_oz, 2)
+    print("\n" + str(drinks_sold), "drinks x", pour_oz, "oz =", drinks_sold * pour_oz, "oz poured.")
+    print("The bottle should have", oz_should_have, "oz left.")
+    oz_end = get_number("Ounces in the bottle now (0 to " + str(oz_start) + "): ", 0, oz_start)
+
+    difference = round(oz_end - oz_should_have, 2)
+    if difference < 0:
+        print("The bottle has", -difference, "oz less than it should.")
+    elif difference > 0:
+        print("The bottle has", difference, "oz more than it should.")
+    else:
+        print("The bottle matches what it should have.")
 
     total_price = round(drinks_sold * inventory[item]["drink_price"], 2)
     inventory[item]["oz_on_hand"] = round(oz_end, 2)
@@ -279,8 +303,6 @@ def record_sale():
     counts.append(count)
 
     print("\nSale recorded:", drinks_sold, item, "drinks for", money(total_price) + ".")
-    print("Ounces used:", round(oz_start - oz_end, 2), "(sales say it should be",
-          str(drinks_sold * POUR_OZ) + ").")
     print(item, "has", inventory[item]["oz_on_hand"], "oz left.")
 
 
