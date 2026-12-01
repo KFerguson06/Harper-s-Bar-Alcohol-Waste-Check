@@ -11,7 +11,7 @@ Which bottles are losing money to over-pouring, and does using a jigger
 instead of a free pour lower our pour cost?
 
 ## How to Run
-1. Clone the repository: git clone https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git cd   YOUR-REPO-NAME
+1. Clone the repository: git clone https://github.com/KFerguson06/Harper-s-Bar-Alcohol-Waste-Check cd Harper-s-Bar-Alcohol-Waste-Check
 2. Install the library this app uses:pip install matplotlib
 3. Run the app (use python3 on a Mac):
 python mainpage.py

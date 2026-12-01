@@ -59,11 +59,22 @@ def oz_per_drink(oz_used, drinks_sold):
         return 0
     return round(oz_used / drinks_sold, 2)
 
+# Returns the first and last date in the comparison as text, like "2026-10-01 to 2026-10-31"
+def date_range_text(comparison):
+    first_date = comparison[0]["date"]
+    last_date = comparison[0]["date"]
+    for row in comparison:
+        if row["date"] < first_date:
+            first_date = row["date"]
+        if row["date"] > last_date:
+            last_date = row["date"]
+    return first_date + " to " + last_date
+
 # Shows how many ounces each bottle should have used compared to how many it did use
 def inventory_comparison():
     comparison = build_comparison()
     if len(comparison) == 0:
-        print("\nNo inventory counts match your sales yet.")
+        print("\nNo inventory counts match your sales yet. Choose 3 to record a day's sale.")
         return
 
     by_item = group_totals(comparison, "item")
@@ -72,17 +83,18 @@ def inventory_comparison():
     for item in by_item:
         totals = by_item[item]
         print(item)
-        print("   Drinks sold:     ", totals["drinks_sold"])
-        print("   Ounces expected: ", round(totals["oz_expected"], 2))
-        print("   Ounces used:     ", round(totals["oz_used"], 2))
+        print("   Drinks sold:       ", totals["drinks_sold"])
+        print("   Ounces expected:   ", round(totals["oz_expected"], 2))
+        print("   Ounces used:       ", round(totals["oz_used"], 2))
         print("   Extra ounces used: ", round(totals["oz_used"] - totals["oz_expected"], 2))
-        print("   Ounces per drink:", oz_per_drink(totals["oz_used"], totals["drinks_sold"]))
+        print("   Ounces per drink:  ", oz_per_drink(totals["oz_used"], totals["drinks_sold"]))
 
     by_pour = group_totals(comparison, "pour_type")
     print("\nAverage ounces per drink by pour type (target is", bar.POUR_OZ, "oz):")
     for pour_type in by_pour:
         totals = by_pour[pour_type]
         print("  ", pour_type + ":", oz_per_drink(totals["oz_used"], totals["drinks_sold"]), "oz")
+
 
 # Lists each day a bottle used more or less liquor than its sales say it should have
 def flag_differences():
