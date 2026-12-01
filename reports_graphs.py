@@ -67,34 +67,43 @@ def inventory_comparison():
         return
 
     by_item = group_totals(comparison, "item")
-    print("\n--- Inventory Comparison ---")
+    print("\n===== Inventory Comparison:", date_range_text(comparison), "=====")
+    print("Each drink should use", bar.POUR_OZ, "oz.\n")
     for item in by_item:
         totals = by_item[item]
         print(item)
         print("   Drinks sold:     ", totals["drinks_sold"])
         print("   Ounces expected: ", round(totals["oz_expected"], 2))
         print("   Ounces used:     ", round(totals["oz_used"], 2))
-        print("   Extra ounces:    ", round(totals["oz_used"] - totals["oz_expected"], 2))
+        print("   Extra ounces used: ", round(totals["oz_used"] - totals["oz_expected"], 2))
         print("   Ounces per drink:", oz_per_drink(totals["oz_used"], totals["drinks_sold"]))
 
     by_pour = group_totals(comparison, "pour_type")
-    print("\nOunces per drink by pour type (should be", bar.POUR_OZ, "):")
+    print("\nAverage ounces per drink by pour type (target is", bar.POUR_OZ, "oz):")
     for pour_type in by_pour:
         totals = by_pour[pour_type]
-        print("  ", pour_type, oz_per_drink(totals["oz_used"], totals["drinks_sold"]))
+        print("  ", pour_type + ":", oz_per_drink(totals["oz_used"], totals["drinks_sold"]), "oz")
 
 # Lists each day a bottle used more or less liquor than its sales say it should have
 def flag_differences():
     comparison = build_comparison()
     if len(comparison) == 0:
-        print("\nNo inventory counts match your sales yet.")
+        print("\nNo inventory counts match your sales yet. Choose 3 to record a day's sale.")
         return
 
-    print("\n--- Flagged Days (off by more than", FLAG_PERCENT, "percent) ---")
-    flags = 0
-    extra_cost = 0
+    print("\n===== Flagged Days: off by more than", FLAG_PERCENT, "percent =====")
+    print("OVER means more liquor was used than was sold. UNDER means less was used.\n")
+    over_flags = 0
+    under_flags = 0
+    over_pour_cost = 0
     flags_by_pour = {}
+    checked_by_pour = {}
     for row in comparison:
+        if row["pour_type"] not in checked_by_pour:
+            checked_by_pour[row["pour_type"]] = 0
+            flags_by_pour[row["pour_type"]] = 0
+        checked_by_pour[row["pour_type"]] = checked_by_pour[row["pour_type"]] + 1
+
         percent_off = 0
         if row["oz_expected"] > 0:
             percent_off = row["oz_extra"] / row["oz_expected"] * 100
@@ -102,33 +111,34 @@ def flag_differences():
             percent_off = 100
 
         if percent_off > FLAG_PERCENT or percent_off < -FLAG_PERCENT:
-            flags = flags + 1
-            cost_per_oz = bar.inventory[row["item"]]["bottle_cost"] / bar.BOTTLE_OZ
-            cost = round(row["oz_extra"] * cost_per_oz, 2)
-            extra_cost = extra_cost + cost
-
             pour_type = row["pour_type"]
-            if pour_type not in flags_by_pour:
-                flags_by_pour[pour_type] = 0
             flags_by_pour[pour_type] = flags_by_pour[pour_type] + 1
 
             if percent_off > 0:
-                problem = "OVER"
+                over_flags = over_flags + 1
+                cost_per_oz = bar.inventory[row["item"]]["bottle_cost"] / bar.BOTTLE_OZ
+                cost = row["oz_extra"] * cost_per_oz
+                over_pour_cost = over_pour_cost + cost
+                print(row["date"], row["item"], "(" + pour_type + ")", "OVER by",
+                      row["oz_extra"], "oz, costing", bar.money(cost))
             else:
-                problem = "UNDER"
-            print(row["date"], row["item"], "(" + pour_type + ")", problem, "by",
-                  row["oz_extra"], "oz, cost $", cost)
+                under_flags = under_flags + 1
+                print(row["date"], row["item"], "(" + pour_type + ")", "UNDER by",
+                      -row["oz_extra"], "oz")
 
-    if flags == 0:
+    if over_flags + under_flags == 0:
         print("No days were flagged. Inventory matches sales.")
         return
 
-    print("\nDays checked:  ", len(comparison))
-    print("Days flagged:  ", flags)
-    print("Cost of extra liquor: $", round(extra_cost, 2))
-    print("Flags by pour type:")
+    print("\n----- Summary -----")
+    print("Daily bottle counts checked:", len(comparison))
+    print("Flagged OVER:               ", over_flags, "counts")
+    print("Flagged UNDER:              ", under_flags, "counts")
+    print("Cost of over-poured liquor: ", bar.money(over_pour_cost))
+    print("Flags by pour type (each count is one bottle on one night):")
     for pour_type in flags_by_pour:
-        print("  ", pour_type, flags_by_pour[pour_type])
+        print("  ", pour_type + ":", flags_by_pour[pour_type], "of", checked_by_pour[pour_type],
+              "daily bottle counts flagged")
 
 # Prints a summary of sales and pour cost, with totals for each bottle
 def pour_cost_report():
