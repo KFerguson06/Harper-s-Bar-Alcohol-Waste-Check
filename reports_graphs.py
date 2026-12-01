@@ -111,19 +111,18 @@ def flag_differences():
     flags_by_pour = {}
     checked_by_pour = {}
     for row in comparison:
-        if row["pour_type"] not in checked_by_pour:
-            checked_by_pour[row["pour_type"]] = 0
-            flags_by_pour[row["pour_type"]] = 0
-        checked_by_pour[row["pour_type"]] = checked_by_pour[row["pour_type"]] + 1
+        pour_type = row["pour_type"]
+        if pour_type not in checked_by_pour:
+            checked_by_pour[pour_type] = 0
+            flags_by_pour[pour_type] = 0
+        checked_by_pour[pour_type] = checked_by_pour[pour_type] + 1
 
+    
         percent_off = 0
         if row["oz_expected"] > 0:
             percent_off = row["oz_extra"] / row["oz_expected"] * 100
-        elif row["oz_used"] > 0:
-            percent_off = 100
 
         if percent_off > FLAG_PERCENT or percent_off < -FLAG_PERCENT:
-            pour_type = row["pour_type"]
             flags_by_pour[pour_type] = flags_by_pour[pour_type] + 1
 
             if percent_off > 0:
@@ -244,12 +243,16 @@ def pour_cost_charts():
 
     names = []
     positions = []
+    free_positions = []
+    jigger_positions = []
     free_costs = []
     jigger_costs = []
     position = 0
     for item in by_item:
         names.append(item)
         positions.append(position)
+        free_positions.append(position - 0.2)
+        jigger_positions.append(position + 0.2)
         if item in free_by_item:
             free_costs.append(pour_cost(free_by_item[item]["liquor_cost"], free_by_item[item]["revenue"]))
         else:
@@ -260,11 +263,6 @@ def pour_cost_charts():
             jigger_costs.append(0)
         position = position + 1
 
-    free_positions = []
-    jigger_positions = []
-    for position in positions:
-        free_positions.append(position - 0.2)
-        jigger_positions.append(position + 0.2)
 
     plt.figure(figsize=(10, 6))
     plt.bar(free_positions, free_costs, width=0.4, label="Free pour")
