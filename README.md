@@ -39,7 +39,7 @@ instead of a free pour lower our pour cost?
 - `pour_cost_by_bottle.png` - bar chart of pour cost for each bottle, free pour vs jigger
 - `oz_per_drink_by_day.png` - line chart of the average ounces poured per drink each day
 - `simulation_results.png` - bar chart of the average liquor wasted per month for each amount of jigger use.
-- .gitignore - tells Git which files to leave out of the repository.
+- `.gitignore` - tells Git which files to leave out of the repository.
 
 
 ## Charts
@@ -59,7 +59,7 @@ Question: How much money is over-pouring costing us each month, and should barte
 
 How it works: Each night, a random number of drinks (40 to 130, based on our sales.csv) are sold. Each drink comes from a random bottle in our inventory. A free pour puts a random 1.5 to 2.5 oz in the glass, and a jigger pours a random 1.45 to 1.55 oz. Anything over 1.5 oz is waste, and I used each bottle's cost per ounce to turn it into dollars. I simulated 500 months (30 nights each) for 0%, 25%, 50%, 75%, and 100% of drinks poured with a jigger, and found the average waste per month.
 
-Simulation results
+## Simulation results
 
 Jigger use	Avg waste per month
 0%	        about $1,395
