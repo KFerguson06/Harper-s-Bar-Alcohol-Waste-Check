@@ -1,3 +1,7 @@
+# Harper's Bar simulation: answers the business question
+# "How much is over-pouring costing us each month, and should bartenders use a jigger?"
+
+
 import random
 import bar
 import matplotlib.pyplot as plt
@@ -21,7 +25,7 @@ def pour_one_drink(jigger_percent):
     else:
         return random.uniform(FREE_POUR_MIN, FREE_POUR_MAX)
 
-        # Simulates one night at the bar and returns the dollars of liquor wasted
+# Simulates one night at the bar and returns the dollars of liquor wasted
 # by pouring more than 1.5 oz in each drink
 def simulate_night(jigger_percent):
     wasted = 0

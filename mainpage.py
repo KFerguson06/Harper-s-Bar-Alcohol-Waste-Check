@@ -1,11 +1,11 @@
-# Harper's Bar menu: run this file to start the app
+# Harper's Bar Pour Cost and Inventory Tracker: run this file to start the app
 import bar
 import reports_graphs
 import simulation
 
-# Prints the menu choices
+# Prints the app title and the numbered menu choices
 def show_menu():
-    print("\n--- Harper's Bar Menu ---")
+    print("\n--- Harper's Bar Pour Cost and Inventory Tracker ---")
     print("1. View Inventory")
     print("2. Restock Bottle")
     print("3. Record a day's sale")
@@ -14,6 +14,7 @@ def show_menu():
     print("6. Pour cost reports with charts")
     print("7. Run 30-day simulation")
     print("8. Save and exit")
+    print("9. Exit without saving")
 
 bar.load_inventory()
 bar.load_sales()
@@ -48,5 +49,12 @@ while running:
         bar.save_counts()
         print("Inventory, sales, and counts saved. Goodbye!")
         running = False
+    elif choice == "9":
+        answer = input("Exit without saving? Anything you entered this time will be lost. Type yes to exit: ")
+    if answer.strip().lower() == "yes":
+        print("\nNothing was saved. The CSV files were not changed. Goodbye!")
+        running = False
     else:
+        print("\nOK, staying in the app. Nothing was lost.")
+else:
         print("Please enter 1, 2, 3, 4, 5, 6, 7, or 8.")

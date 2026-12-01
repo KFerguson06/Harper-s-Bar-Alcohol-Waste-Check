@@ -13,10 +13,9 @@ instead of a free pour lower our pour cost?
 ## How to Run
 1. Clone the repository: git clone https://github.com/KFerguson06/Harper-s-Bar-Alcohol-Waste-Check cd Harper-s-Bar-Alcohol-Waste-Check
 2. Install the library this app uses:pip install matplotlib
-3. Run the app (use python3 on a Mac):
-python mainpage.py
+3. Run the app (use python3 on a Mac): python mainpage.py
 4. Choose an option from the menu. When a chart window opens, close it to go back to the    menu. 
-5. Choose 8 to save and exit.
+5. Choose 8 to save and exit, or 9 to exit without saving.
 
 ## Menu Options
 1. View Inventory: shows each bottle's cost, drink price, and ounces on hand.
@@ -27,6 +26,7 @@ python mainpage.py
 6. Pour cost report with charts: prints sales totals, the best seller, and pour cost by bottle and by pour type, then shows and saves two charts.
 7. Run jigger simulation: simulates 500 months for each jigger choice, prints a table and a recommendation, and saves a chart.
 8. Save and exit: saves the inventory, sales, and counts to the CSV files and closes the app.
+9. Exit without saving: asks you to type yes, then closes the app without changing the CSV files. Use this after practice or test entries.
 
 ## Files
 - `mainpage.py` - shows the menu and runs the menu loop. This is the file you run.
