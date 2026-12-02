@@ -55,16 +55,21 @@ def average_monthly_waste(jigger_percent, trials):
 
 # Tests each jigger percent, prints a table, and recommends the best choice
 def run_simulation():
+    if len(bar.inventory) == 0:
+        print("\nThere are no bottles in the inventory to simulate. Choose 2 to add one.")
+        return
+
     results = []
 
-    print("\nSimulating", TRIALS, "months for each jigger percent...")
-    print("This may take a few seconds.")
-    print("\nJigger %   Avg waste per month   Saved vs all free pour")
+    print("\n===== Harper's Bar: Over-Pour Simulation =====")
+    print("Simulating", TRIALS, "months of", NIGHTS_PER_MONTH, "nights for each jigger percent.")
+    print("This may take a few seconds...\n")
+    print("Jigger use   Avg waste per month   Saved vs. all free pour")
     for jigger_percent in JIGGER_OPTIONS:
         average = average_monthly_waste(jigger_percent, TRIALS)
         results.append(average)
-        saved = round(results[0] - average, 2)
-        print("  ", jigger_percent, "%        $", average, "             $", saved)
+        saved = results[0] - average
+        print("  ", str(jigger_percent) + "%", "      ", bar.money(average), "            ", bar.money(saved))
 
 
 # Recommend the lowest jigger percent that keeps waste under the goal
